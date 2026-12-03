@@ -1,0 +1,17 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net11.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>BlinkReminder</AssemblyName>
+    <Product>Blink Reminder</Product>
+    <AssemblyTitle>Blink Reminder</AssemblyTitle>
+    <Description>Periodic eye blink reminder</Description>
+    <Company>Giovanni Dilly</Company>
+    <ApplicationIcon>blink.ico</ApplicationIcon>
+  </PropertyGroup>
+
+</Project>

@@ -1,0 +1,52 @@
+# AGENTS.md · Blink Reminder
+
+Estas instruções se aplicam a todo o repositório. O Blink Reminder é um utilitário de bandeja para Windows, escrito em C# com Windows Forms. Priorize alterações pequenas, verificáveis e proporcionais ao escopo do projeto.
+
+## Antes de alterar
+
+1. Leia `BlinkReminder.csproj` para confirmar o target, as opções de publicação e o caminho do ícone. Use o projeto e a implementação atuais como fonte de verdade; se a documentação divergir, corrija-a junto com a mudança relevante.
+2. Leia `Program.cs` antes de propor abstrações. Preserve alterações locais e evite refatorações que não ajudem a tarefa.
+3. Não introduza dependências, serviços em segundo plano, telemetria, acesso à rede ou configuração automática de inicialização sem solicitação explícita. Não publique releases, faça push ou altere o Startup ou o Registro como parte da validação.
+
+## Mapa do código
+
+| Componente | Responsabilidade |
+| --- | --- |
+| `Program` | Ponto de entrada STA, mutex nomeado por sessão e inicialização do loop WinForms. |
+| `BlinkReminderContext` | Ciclo de vida do aplicativo, ícone e menu da bandeja, timers e coordenação dos avisos. |
+| `BlinkForm` | Apresentação e posicionamento do aviso em um monitor, sem ativar a janela. |
+| `BlinkReminder.csproj` | Target Windows, configuração WinForms, metadados e ícone do executável, quando configurado. |
+
+## Comportamentos a preservar
+
+- **Instância única por sessão:** mantenha o mutex vivo durante `Application.Run`. Uma segunda execução deve sair sem criar ícone, formulário ou timers. Depois de **Sair**, o aplicativo deve poder ser aberto novamente.
+- **Avisos sem interromper o trabalho:** use a `WorkingArea` de cada monitor. Preserve o canto inferior esquerdo, inclusive com coordenadas negativas, escalas diferentes ou barra de tarefas em outro lado. Não tome o foco nem adicione uma entrada à barra de tarefas para os avisos.
+- **Prioridade da pausa:** o aviso **PISQUE** não pode substituir nem ocultar o 20-20-20. Um segundo pedido de pausa, manual ou automático, não deve sobrepor ou reiniciar a pausa em andamento. Ao terminar a pausa, esconda os avisos e permita o próximo lembrete de piscar.
+- **Tempos padrão:** piscar a cada 2 minutos por 6 segundos; pausa a cada 20 minutos por 20 segundos. Para mudanças na contagem regressiva, prefira calcular o tempo restante com base no tempo decorrido, sem presumir que todo `Tick` chegue no instante esperado.
+- **Ciclo de vida:** mantenha operações de UI no thread WinForms. Centralize o encerramento para parar e descartar timers, formulários, menu e `NotifyIcon` uma única vez. Não leia nem altere o ícone da bandeja depois de descartá-lo. Se carregar um `Icon` próprio, descarte-o quando deixar de ser usado; não descarte o fallback compartilhado de `SystemIcons`.
+
+## Validação
+
+Na pasta do projeto, no Windows, com o SDK compatível com o `.csproj`:
+
+```powershell
+dotnet build .\BlinkReminder.csproj -c Release
+dotnet run --project .\BlinkReminder.csproj
+```
+
+Ao alterar a publicação ou o ícone, gere o executável com o comando do [README.md](README.md) e teste a saída publicada. Um build bem-sucedido não valida foco, bandeja, DPI ou múltiplos monitores.
+
+### Roteiro manual
+
+- [ ] Abrir o aplicativo; confirmar que há um ícone na bandeja e que não aparece uma janela principal.
+- [ ] Abrir novamente enquanto ele roda; confirmar que apenas uma instância permanece.
+- [ ] Usar **Lembrar de piscar agora**; conferir posição e duração em cada monitor, sem perder o foco da janela de trabalho.
+- [ ] Usar **Iniciar 20-20-20 agora**; conferir contagem e desaparecimento. Durante a pausa, solicitar um lembrete de piscar e iniciar outra pausa; nenhum dos dois deve interromper a pausa em andamento.
+- [ ] Selecionar **Sair** durante um aviso; conferir que o ícone e o processo somem e que é possível reabrir o aplicativo.
+- [ ] Se a alteração envolver DPI, repetir com monitores em escalas diferentes. Se envolver empacotamento, confirmar o ícone no Explorer e a execução a partir de `publish`.
+
+Se não houver Windows com sessão gráfica disponível, informe quais verificações ficaram pendentes. Não declare testes manuais como executados. Ao concluir, liste os arquivos alterados, o que foi validado e eventuais limitações.
+
+## Higiene do repositório
+
+Não versione `bin/`, `obj/`, a saída de `publish`, atalhos locais (`.lnk`), segredos, caminhos pessoais ou dados corporativos. Versione `blink.ico` se ele for referenciado pelo `.csproj`. Mantenha comandos, requisitos e comportamento documentado no README em sincronia com o código.
