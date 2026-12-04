@@ -12,6 +12,7 @@
     <Description>Periodic eye blink reminder</Description>
     <Company>Giovanni Dilly</Company>
     <ApplicationIcon>blink.ico</ApplicationIcon>
+    <Version>0.1.1</Version>
   </PropertyGroup>
 
 </Project>

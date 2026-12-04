@@ -98,7 +98,7 @@ internal sealed class BlinkReminderContext : ApplicationContext
         _hideTimer.Stop();
         _lastDisplayedSeconds = BreakDurationSeconds;
         foreach (var form in _forms)
-            form.ShowNotice(BreakText(_lastDisplayedSeconds));
+            form.ShowNotice(BreakText(_lastDisplayedSeconds), isBreak: true);
 
         _breakClock.Restart();
         _countdownTimer.Start();
@@ -157,7 +157,9 @@ internal sealed class BlinkReminderContext : ApplicationContext
 
 internal sealed class BlinkForm : Form
 {
-    private const int MarginFromEdge = 12;
+    private const int BottomMargin = 36;
+    private static readonly Size BlinkNoticeSize = new(360, 80);
+    private static readonly Size BreakNoticeSize = new(420, 100);
     private readonly Screen _screen;
     private readonly Label _label;
     private readonly Font _noticeFont;
@@ -170,14 +172,15 @@ internal sealed class BlinkForm : Form
         ShowInTaskbar = false;
         StartPosition = FormStartPosition.Manual;
         TopMost = true;
+        Opacity = 0.65;
         AutoScaleMode = AutoScaleMode.Dpi;
         BackColor = Color.FromArgb(25, 25, 25);
-        ForeColor = Color.FromArgb(130, 200, 255);
-        Size = new Size(280, 60);
+        ForeColor = Color.White;
+        Size = BlinkNoticeSize;
 
         _noticeFont = new Font(
             SystemFonts.MessageBoxFont?.FontFamily ?? FontFamily.GenericSansSerif,
-            15,
+            20,
             FontStyle.Bold);
         _label = new Label
         {
@@ -203,11 +206,16 @@ internal sealed class BlinkForm : Form
         }
     }
 
-    public void ShowNotice(string text)
+    public void ShowNotice(string text, bool isBreak = false)
     {
         UpdateNotice(text);
+        Size = isBreak ? BreakNoticeSize : BlinkNoticeSize;
+
+        // Work in this monitor's coordinate space, including negative origins.
         Rectangle area = _screen.WorkingArea;
-        Location = new Point(area.Left + MarginFromEdge, area.Bottom - Height - MarginFromEdge);
+        Location = new Point(
+            area.Left + (area.Width - Width) / 2,
+            area.Bottom - Height - BottomMargin);
         if (!Visible)
             Show();
     }
