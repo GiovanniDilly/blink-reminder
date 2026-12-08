@@ -13,7 +13,7 @@ O Blink Reminder é um utilitário em C# e Windows Forms que fica na bandeja do 
 
 Na pausa 20-20-20, desvie o olhar da tela e olhe para algo a cerca de 6 metros durante 20 segundos. A contagem indica a duração da pausa; não é necessário acompanhá-la na tela. Durante a pausa, o lembrete de piscar é ignorado, e o aplicativo permite apenas uma instância por sessão do Windows.
 
-No lembrete **PISQUE**, uma faixa azul-clara de 4 pixels, ajustada à escala de cada tela, acende e apaga uma vez ao longo de 1 segundo. A etiqueta de texto permanece visível por 6 segundos.
+No lembrete **PISQUE**, uma faixa azul-clara de 7 pixels percorre a borda inferior e sobe 160 pixels pelas duas laterais. Essas medidas acompanham a escala de cada tela. A faixa acende e apaga uma vez ao longo de 1,6 segundo. A etiqueta de texto permanece visível por 6 segundos.
 
 ## Executar a partir do código-fonte
 

@@ -33,7 +33,7 @@ internal sealed class BlinkReminderContext : ApplicationContext
     private static readonly TimeSpan ReminderDuration = TimeSpan.FromSeconds(6);
     private static readonly TimeSpan BreakInterval = TimeSpan.FromMinutes(20);
     private static readonly TimeSpan SilenceDuration = TimeSpan.FromMinutes(30);
-    private static readonly TimeSpan PulseDuration = TimeSpan.FromSeconds(1);
+    private static readonly TimeSpan PulseDuration = TimeSpan.FromSeconds(1.6);
     private const int BreakDurationSeconds = 20;
     private const string BlinkText = "PISQUE";
 
@@ -167,7 +167,8 @@ internal sealed class BlinkReminderContext : ApplicationContext
             return;
         }
 
-        double opacity = 0.90 * Math.Sin(Math.PI * Math.Max(progress, 0.02));
+        // Rise quickly, hold the highlight briefly, then fade out.
+        double opacity = 0.98 * Math.Min(1, Math.Min(0.30 + progress / 0.14, (1 - progress) / 0.40));
         foreach (var (_, edge) in _forms)
             edge.ShowPulse(opacity);
     }
@@ -334,7 +335,12 @@ internal sealed class EdgeForm(Screen screen) : NoticeWindow(screen)
 
         BackColor = Color.FromArgb(105, 206, 255);
         Rectangle area = GetWorkingArea();
-        int height = ScalePixels(4);
+        int height = Math.Min(area.Height, ScalePixels(160));
+        int thickness = Math.Min(height, Math.Min(area.Width, ScalePixels(7)));
+        var outline = new Region(new Rectangle(0, height - thickness, area.Width, thickness));
+        outline.Union(new Rectangle(0, 0, thickness, height));
+        outline.Union(new Rectangle(area.Width - thickness, 0, thickness, height));
+        Region = outline;
         Bounds = new Rectangle(area.Left, area.Bottom - height, area.Width, height);
         Show();
     }
