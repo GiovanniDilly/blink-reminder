@@ -20,7 +20,7 @@ Estas instruções se aplicam a todo o repositório. O Blink Reminder é um util
 ## Comportamentos a preservar
 
 - **Instância única por sessão:** mantenha o mutex vivo durante `Application.Run`. Uma segunda execução deve sair sem criar ícone, formulário ou timers. Depois de **Sair**, o aplicativo deve poder ser aberto novamente.
-- **Avisos sem interromper o trabalho:** use a `WorkingArea` de cada monitor. Preserve o canto inferior esquerdo, inclusive com coordenadas negativas, escalas diferentes ou barra de tarefas em outro lado. Não tome o foco nem adicione uma entrada à barra de tarefas para os avisos.
+- **Avisos sem interromper o trabalho:** use a `WorkingArea` de cada monitor. Centralize a etiqueta junto à borda inferior, inclusive com coordenadas negativas, escalas diferentes ou barra de tarefas em outro lado. Os avisos devem deixar os cliques passar, sem tomar o foco nem adicionar uma entrada à barra de tarefas.
 - **Prioridade da pausa:** o aviso **PISQUE** não pode substituir nem ocultar o 20-20-20. Um segundo pedido de pausa, manual ou automático, não deve sobrepor ou reiniciar a pausa em andamento. Ao terminar a pausa, esconda os avisos e permita o próximo lembrete de piscar.
 - **Tempos padrão:** piscar a cada 2 minutos por 6 segundos; pausa a cada 20 minutos por 20 segundos. Para mudanças na contagem regressiva, prefira calcular o tempo restante com base no tempo decorrido, sem presumir que todo `Tick` chegue no instante esperado.
 - **Ciclo de vida:** mantenha operações de UI no thread WinForms. Centralize o encerramento para parar e descartar timers, formulários, menu e `NotifyIcon` uma única vez. Não leia nem altere o ícone da bandeja depois de descartá-lo. Se carregar um `Icon` próprio, descarte-o quando deixar de ser usado; não descarte o fallback compartilhado de `SystemIcons`.
@@ -41,8 +41,11 @@ Ao alterar a publicação ou o ícone, gere o executável com o comando do [READ
 - [ ] Abrir o aplicativo; confirmar que há um ícone na bandeja e que não aparece uma janela principal.
 - [ ] Abrir novamente enquanto ele roda; confirmar que apenas uma instância permanece.
 - [ ] Usar **Lembrar de piscar agora**; conferir posição e duração em cada monitor, sem perder o foco da janela de trabalho.
+- [ ] Conferir se a faixa azul aparece uma vez em cada tela e se os cliques chegam à janela coberta pela faixa e pela etiqueta.
 - [ ] Usar **Iniciar 20-20-20 agora**; conferir contagem e desaparecimento. Durante a pausa, solicitar um lembrete de piscar e iniciar outra pausa; nenhum dos dois deve interromper a pausa em andamento.
 - [ ] Selecionar **Sair** durante um aviso; conferir que o ícone e o processo somem e que é possível reabrir o aplicativo.
+- [ ] Usar **Silenciar por 30 minutos**; conferir que os lembretes ficam suspensos e voltam ao retomar manualmente ou ao expirar o silêncio.
+- [ ] Conectar ou desconectar um monitor com o aplicativo aberto e conferir a posição e a quantidade de avisos, inclusive durante uma pausa em andamento.
 - [ ] Se a alteração envolver DPI, repetir com monitores em escalas diferentes. Se envolver empacotamento, confirmar o ícone no Explorer e a execução a partir de `publish`.
 
 Se não houver Windows com sessão gráfica disponível, informe quais verificações ficaram pendentes. Não declare testes manuais como executados. Ao concluir, liste os arquivos alterados, o que foi validado e eventuais limitações.

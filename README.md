@@ -2,7 +2,7 @@
 
 **Um lembrete discreto para piscar e fazer pausas visuais durante o trabalho no Windows.**
 
-O Blink Reminder é um utilitário em C# e Windows Forms que fica na bandeja do sistema, sem janela principal. Os avisos aparecem no canto inferior esquerdo de cada monitor, acima da área reservada à barra de tarefas e sem tirar o foco da aplicação em uso.
+O Blink Reminder é um utilitário em C# e Windows Forms que fica na bandeja do sistema, sem janela principal. Os avisos ficam centralizados junto à borda inferior da área útil de cada monitor. Eles deixam os cliques passar e não tiram o foco da aplicação em uso. A lista de monitores é atualizada quando a configuração de vídeo muda.
 
 ## Como funciona
 
@@ -12,6 +12,8 @@ O Blink Reminder é um utilitário em C# e Windows Forms que fica na bandeja do 
 | **Pausa 20-20-20** | A cada 20 minutos | 20 segundos, com contagem regressiva |
 
 Na pausa 20-20-20, desvie o olhar da tela e olhe para algo a cerca de 6 metros durante 20 segundos. A contagem indica a duração da pausa; não é necessário acompanhá-la na tela. Durante a pausa, o lembrete de piscar é ignorado, e o aplicativo permite apenas uma instância por sessão do Windows.
+
+No lembrete **PISQUE**, uma faixa azul-clara de 4 pixels, ajustada à escala de cada tela, acende e apaga uma vez ao longo de 1 segundo. A etiqueta de texto permanece visível por 6 segundos.
 
 ## Executar a partir do código-fonte
 
@@ -23,7 +25,9 @@ Na pasta que contém `BlinkReminder.csproj`, execute no PowerShell:
 dotnet run --project .\BlinkReminder.csproj
 ```
 
-Procure o ícone na bandeja do sistema, inclusive entre os ícones ocultos. Clique com o botão direito para selecionar **Lembrar de piscar agora**, **Iniciar 20-20-20 agora** ou **Sair**. As duas primeiras opções permitem testar os avisos sem aguardar os intervalos automáticos.
+Procure o ícone na bandeja do sistema, inclusive entre os ícones ocultos. Clique com o botão direito e use **Lembrar de piscar agora** ou **Iniciar 20-20-20 agora** para testar os avisos. Use **Sair** para fechar o aplicativo.
+
+**Silenciar por 30 minutos** suspende os lembretes automáticos e desabilita os comandos manuais. Uma pausa 20-20-20 já iniciada segue até o fim. Os intervalos recomeçam quando o silêncio termina ou ao selecionar **Retomar lembretes**.
 
 ## Gerar o executável
 
@@ -55,7 +59,7 @@ Para desativar a inicialização automática, remova somente o atalho. Para atua
 ## Personalizar
 
 - **Intervalos:** ajuste `ReminderInterval`, `ReminderDuration`, `BreakInterval` e `BreakDurationSeconds` em `Program.cs`. Depois, recompile. Se alterar a duração da pausa, revise também o nome exibido no menu e a documentação da regra 20-20-20.
-- **Ícone:** coloque `blink.ico` ao lado do `.csproj` e configure `<ApplicationIcon>blink.ico</ApplicationIcon>` no `PropertyGroup`. Para usar o mesmo ícone na bandeja, carregue-o a partir do executável e mantenha um ícone padrão como alternativa.
+- **Ícone:** substitua `blink.ico` ao lado do `.csproj` e recompile. O projeto já incorpora esse arquivo ao executável. A bandeja usa o ícone do executável, com um ícone padrão como alternativa.
 
 ## Desenvolvimento
 
