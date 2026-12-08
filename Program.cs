@@ -33,7 +33,7 @@ internal sealed class BlinkReminderContext : ApplicationContext
     private static readonly TimeSpan ReminderDuration = TimeSpan.FromSeconds(6);
     private static readonly TimeSpan BreakInterval = TimeSpan.FromMinutes(20);
     private static readonly TimeSpan SilenceDuration = TimeSpan.FromMinutes(30);
-    private static readonly TimeSpan PulseDuration = TimeSpan.FromSeconds(1.6);
+    private static readonly TimeSpan PulseDuration = TimeSpan.FromSeconds(2.6);
     private const int BreakDurationSeconds = 20;
     private const string BlinkText = "PISQUE";
 
@@ -109,9 +109,7 @@ internal sealed class BlinkReminderContext : ApplicationContext
         _hideTimer.Stop();
         foreach (var (notice, _) in _forms)
             notice.ShowNotice(BlinkText);
-        _pulseClock.Restart();
-        UpdatePulse();
-        _pulseTimer.Start();
+        StartPulse();
         _hideTimer.Start();
     }
 
@@ -121,12 +119,12 @@ internal sealed class BlinkReminderContext : ApplicationContext
             return;
 
         _hideTimer.Stop();
-        StopPulse();
         _lastDisplayedSeconds = BreakDurationSeconds;
         foreach (var (notice, _) in _forms)
             notice.ShowNotice(BreakText(_lastDisplayedSeconds), isBreak: true);
 
         _breakClock.Restart();
+        StartPulse();
         _countdownTimer.Start();
     }
 
@@ -156,6 +154,13 @@ internal sealed class BlinkReminderContext : ApplicationContext
         StopPulse();
         foreach (var (notice, _) in _forms)
             notice.Hide();
+    }
+
+    private void StartPulse()
+    {
+        _pulseClock.Restart();
+        UpdatePulse();
+        _pulseTimer.Start();
     }
 
     private void UpdatePulse()
@@ -239,9 +244,10 @@ internal sealed class BlinkReminderContext : ApplicationContext
         {
             foreach (var (notice, _) in _forms)
                 notice.ShowNotice(BlinkText);
-            if (_pulseTimer.Enabled)
-                UpdatePulse();
         }
+
+        if (_pulseTimer.Enabled)
+            UpdatePulse();
     }
 
     private void DisposeForms()
