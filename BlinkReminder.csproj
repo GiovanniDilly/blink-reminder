@@ -10,7 +10,7 @@
     <AssemblyName>BlinkReminder</AssemblyName>
     <Product>Blink Reminder</Product>
     <AssemblyTitle>Blink Reminder</AssemblyTitle>
-    <Description>Periodic eye blink reminder</Description>
+    <Description>Periodic blink, leg movement and break reminders</Description>
     <Company>Giovanni Dilly</Company>
     <ApplicationIcon>blink.ico</ApplicationIcon>
     <Version>0.2.0</Version>
